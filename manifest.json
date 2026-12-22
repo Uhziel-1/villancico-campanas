@@ -1,0 +1,18 @@
+{
+  "name": "Villancico de las Campanas — Karaoke",
+  "short_name": "Villancico",
+  "description": "Karaoke y control de tempo calibrado a 161 BPM para ensayo y presentación.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1017",
+  "theme_color": "#0c1017",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

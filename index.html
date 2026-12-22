@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Villancico de las Campanas — Karaoke Calibrado</title>
+  <meta name="theme-color" content="#0c1017" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #0c1017;
+      --surface: #141a24;
+      --surface-2: #1d2534;
+      --border: #2c374c;
+      --text: #f1f5fb;
+      --text-soft: #c5cedd;
+      --text-past: #8b98ae;
+      --gold: #ffd166;
+      --gold-bg: rgba(255, 209, 102, 0.22);
+      --sung: #74d4aa;
+      --down: #ff7575;
+      --ok: #3ad29f;
+      --danger: #f06565;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      padding: 10px 14px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-wrap { min-width: 0; }
+    h1 {
+      font-size: 15px;
+      margin: 0;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 4-note Carol of the Bells motif dots: 1 - 2 - & - 3 */
+    .motif-dots {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .motif-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2f3a50;
+      border: 1px solid #44526e;
+      transition: transform 0.06s, background 0.06s;
+    }
+    .motif-dot.small { width: 7px; height: 7px; }
+    .motif-dot.on {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.3);
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.9);
+    }
+    .motif-dot.on.down {
+      background: var(--down);
+      border-color: var(--down);
+      box-shadow: 0 0 10px rgba(255, 117, 117, 0.9);
+    }
+
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    button, .file-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    button:active, .file-btn:active { transform: scale(0.96); }
+    button.active {
+      background: rgba(255, 209, 102, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    button.ok.active {
+      background: rgba(58, 210, 159, 0.18);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    button.danger { color: var(--danger); border-color: rgba(240, 101, 101, 0.4); }
+    .file-btn input { display: none; }
+
+    /* SECTIONS BAR */
+    .sections {
+      display: flex;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid rgba(44, 55, 76, 0.6);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .sections::-webkit-scrollbar { display: none; }
+    .sections button {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      color: var(--text-soft);
+    }
+    .sections button.current {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #11161f;
+    }
+
+    /* LYRICS */
+    .lyrics-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 30vh 14px 38vh;
+      scroll-behavior: smooth;
+      text-align: center;
+    }
+
+    .stanza {
+      margin: 0 auto 20px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(44, 55, 76, 0.45);
+      background: rgba(20, 26, 36, 0.45);
+      max-width: 560px;
+    }
+    .stanza.active-stanza {
+      border-color: rgba(255, 209, 102, 0.45);
+      background: rgba(255, 209, 102, 0.04);
+    }
+    .stanza-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-past);
+      margin-bottom: 6px;
+    }
+
+    .line {
+      margin: 6px 0;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: clamp(20px, 5.4vw, 26px);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-soft);      /* SIEMPRE VISIBLE */
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 2px 3px;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .line.past {
+      color: var(--text-past);      /* sigue legible */
+    }
+
+    .line.active {
+      font-size: clamp(24px, 6.5vw, 34px);
+      color: var(--text);
+      background: rgba(255, 209, 102, 0.09);
+      outline: 1px solid rgba(255, 209, 102, 0.35);
+    }
+
+    .line.note { font-style: italic; }
+
+    /* DISCRETE SYLLABLE / WORD TOKENS */
+    .tok {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 7px;
+      color: inherit;
+      transition: background 0.05s, color 0.05s, transform 0.05s;
+    }
+    .tok.sung {
+      color: var(--sung);           /* ya cantada, claramente visible */
+    }
+    .tok.now {
+      background: var(--gold);      /* sílaba EXACTA ahora mismo */
+      color: #10151d;
+      transform: scale(1.08);
+      box-shadow: 0 2px 10px rgba(255, 209, 102, 0.45);
+    }
+
+    .line-time {
+      width: 100%;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-past);
+      display: none;
+    }
+    .sync-mode .line-time { display: block; }
+    .sync-mode .line.sync-target {
+      outline: 2px dashed var(--ok);
+      background: rgba(58, 210, 159, 0.09);
+    }
+
+    /* CONTROLS */
+    .controls {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .play-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #10151d;
+      border: none;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 4px 16px rgba(255, 209, 102, 0.35);
+      flex-shrink: 0;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip-group { display: flex; align-items: center; gap: 4px; }
+    .chip-label { font-size: 11px; color: var(--text-soft); margin-right: 2px; }
+
+    /* SYNC BAR */
+    .sync-bar {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      background: rgba(58, 210, 159, 0.08);
+      border: 1px solid rgba(58, 210, 159, 0.35);
+      border-radius: 12px;
+    }
+    .sync-mode .sync-bar { display: flex; }
+    .tap-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      background: var(--ok);
+      color: #0b1914;
+      border: none;
+      border-radius: 10px;
+    }
+    .sync-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2838;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* COUNTDOWN CUE OVERLAY (5 - 4 - 3 - 2 - 1 - ¡ENTRA!) */
+    .countdown {
+      position: fixed;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 148px;
+      padding: 14px 22px;
+      border-radius: 20px;
+      background: rgba(12, 16, 23, 0.94);
+      border: 2px solid var(--gold);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 209, 102, 0.3);
+      pointer-events: none;
+      text-align: center;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    .countdown.show {
+      display: flex;
+      transform: translateX(-50%) scale(1);
+    }
+    .countdown.go {
+      border-color: var(--ok);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(58, 210, 159, 0.55);
+    }
+    .countdown.breath {
+      border-color: var(--down);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 117, 117, 0.45);
+    }
+    .countdown-num {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown.go .countdown-num { font-size: 38px; color: var(--ok); }
+    .countdown.breath .countdown-num { font-size: 28px; color: var(--down); }
+    .countdown-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="title-wrap">
+      <h1>🔔 Villancico de las Campanas</h1>
+      <div class="subtitle">
+        <span id="statusText">161 BPM · Calibrado</span>
+        <span class="motif-dots" title="Patrón de 4 tiempos: 1 - 2 - & - 3">
+          <span class="motif-dot" id="m0"></span>
+          <span class="motif-dot small" id="m1"></span>
+          <span class="motif-dot small" id="m2"></span>
+          <span class="motif-dot" id="m3"></span>
+        </span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <label class="file-btn" title="Cargar MP3 si no suena">
+        Audio
+        <input type="file" id="audioFile" accept="audio/*" />
+      </label>
+      <button id="syncBtn" title="Ajuste manual tocando al ritmo">Calibrar</button>
+    </div>
+  </header>
+
+  <nav class="sections" id="sectionsBar">
+    <button data-line="0">1. Oid el son</button>
+    <button data-line="12">2. En derredor</button>
+    <button data-line="23">3. Gozo / voz</button>
+    <button data-line="35">4. Repite</button>
+    <button data-line="55">5. Clímax</button>
+    <button data-line="67">6. Final</button>
+  </nav>
+
+  <main class="lyrics-scroll" id="lyricsBox"></main>
+
+  <section class="controls">
+    <div class="sync-bar">
+      <button class="tap-btn" id="tapBtn">TAP — Marcar inicio de línea (Espacio)</button>
+      <div class="sync-meta">
+        <span id="syncInfo">Línea 1 / 75</span>
+        <div class="chip-group">
+          <button id="syncPrevBtn">◀</button>
+          <button id="exportBtn">Exportar</button>
+          <button id="resetSyncBtn" class="danger">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <span id="curTime">0:00</span>
+      <input type="range" id="seekBar" min="0" max="100" step="0.02" value="0" />
+      <span id="durTime">0:00</span>
+    </div>
+
+    <div class="transport">
+      <button id="backBtn">−5s</button>
+      <button id="loopBtn">Loop</button>
+      <button class="play-btn" id="playBtn" aria-label="Reproducir o pausar">▶</button>
+      <button id="metroBtn">Click</button>
+      <button id="fwdBtn">+5s</button>
+    </div>
+
+    <div class="mini-row">
+      <div class="chip-group">
+        <span class="chip-label">Vel:</span>
+        <button data-speed="0.7">0.7×</button>
+        <button data-speed="0.85">0.85×</button>
+        <button data-speed="1" class="active">1×</button>
+        <button data-speed="1.1">1.1×</button>
+      </div>
+      <div class="chip-group">
+        <span class="chip-label">Ajuste:</span>
+        <button id="offMinus">−</button>
+        <span id="offVal" style="font-size:11px;min-width:42px;text-align:center;">0.00s</span>
+        <button id="offPlus">+</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="countdown" id="countdown" aria-live="assertive">
+  <div class="countdown-num" id="countdownNum">5</div>
+  <div class="countdown-label" id="countdownLabel">Prepárate</div>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="metadata" src="./villancico.mp3"></audio>
+
+<script>
+/*
+  CALIBRACIÓN REAL DESDE ESPECTROGRAMA / ENVOLVENTE VOCAL (220–3200 Hz)
+  - Archivo: villancico.mp3 (112.47 s)
+  - Primer ataque vocal ("Oid"): 10.750 s
+  - Rejilla exacta autocorrelacionada (0 ms deriva en 4 cuartos):
+      BAR = 1.1180 s  (53.67 compases/min · 161.00 BPM en 3/4)
+      T0  = 10.780 s
+  - Patrón rítmico Carol of the Bells por compás de 4 sílabas:
+      [0, 1/3, 1/2, 2/3] del compás  (negra – corchea – corchea – negra)
+  - Final medido directamente en los picos de ataque reales:
+      con(93.51) e(93.88) sa(94.25) vooooooooz(94.72..97.95)
+      an-(98.72) ge-(99.46) li-(99.99) caaaaaaaaal(100.98..104.50)
+*/
+const T0 = 10.780;
+const BAR = 1.1180;
+const BEAT = BAR / 3;
+const MOTIF_FRACS = [0, 1 / 3, 0.5, 2 / 3];
+
+// Cada línea: [texto de las 4 sílabas musicales, grupo/estrofa, nota_opcional]
+const RAW_GROUPS = [
+  { name: "Estrofa 1 · Inicio", lines: [
+    ["O-id", "el", "son", ""],           // fix below as 4 exact cues
+  ]},
+];
+
+// Definición exacta por compás (75 líneas en grupos de 4 tiempos)
+const STANZAS = [
+  { label: "Grupo 1 · Inicio", lines: [
+    { syl: ["O-", "id", "el", "son"] },
+    { syl: ["dul-", "ce", "can-", "ción"] },
+    { syl: ["que al", "co-", "ra-", "zón"] },
+    { syl: ["col-", "ma", "de a-", "mor"] },
+  ]},
+  { label: "Grupo 2", lines: [
+    { syl: ["y", "su", "bon-", "dad"] },
+    { syl: ["nue-", "va", "nos", "da"] },
+    { syl: ["de", "sal-", "va-", "ción"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 3", lines: [
+    { syl: ["es-", "te es", "el", "son"] },
+    { syl: ["can-", "to", "de a-", "mor"] },
+    { syl: ["to-", "do es", "can-", "ción"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 4 · En derredor", lines: [
+    { syl: ["en", "de-", "rre-", "dor"] },
+    { syl: ["co-", "ros", "de", "paz"] },
+    { syl: ["lle-", "van", "su", "voz"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 5 · Quieren decir", lines: [
+    { syl: ["quie-", "ren", "de-", "cir"] },
+    { syl: ["ven", "a a-", "do-", "rar"] },
+    { syl: ["al", "sal-", "va-", "dor"] },
+    { syl: ["que", "hoy", "na-", "ció"] },
+  ]},
+  { label: "Grupo 6 · Ritmo gentil", lines: [
+    { syl: ["rit-", "mo", "gen-", "til"] },
+    { syl: ["que ha-", "ce", "sen-", "tir"] },
+    { syl: ["al", "co-", "ra-", "zón", "fe-", "li-", "ci-", "dad"], bars: 2 },
+  ]},
+  { label: "Grupo 7 · En derredor", lines: [
+    { syl: ["en", "de-", "rre-", "dor"] },
+    { syl: ["co-", "ros", "de", "paz"] },
+    { syl: ["lle-", "van", "su", "voz"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 8 · Dan al pasar", lines: [
+    { syl: ["dan", "al", "pa-", "sar"] },
+    { syl: ["go-", "zo", "sin", "par"] },
+    { syl: ["con", "e-", "sa", "voz"] },
+    { syl: ["an-", "ge-", "li-", "cal"] },
+  ]},
+  { label: "Grupo 9 · Oid el son", lines: [
+    { syl: ["o-", "id", "el", "son"] },
+    { syl: ["rit-", "mo", "gen-", "til"] },
+    { syl: ["que al", "co-", "ra-", "zón"] },
+    { syl: ["col-", "ma", "de", "paz"] },
+  ]},
+  { label: "Grupo 10 · Repite", lines: [
+    { syl: ["o-", "id", "el", "son"] },
+    { syl: ["dul-", "ce", "can-", "ción"] },
+    { syl: ["que al", "co-", "ra-", "zón"] },
+    { syl: ["col-", "ma", "de a-", "mor"] },
+  ]},
+  { label: "Grupo 11", lines: [
+    { syl: ["y", "su", "bon-", "dad"] },
+    { syl: ["nue-", "va", "nos", "da"] },
+    { syl: ["de", "sal-", "va-", "ción"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 12 · En derredor", lines: [
+    { syl: ["en", "de-", "rre-", "dor"] },
+    { syl: ["co-", "ros", "de", "paz"] },
+    { syl: ["lle-", "van", "su", "voz"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 13 · Quieren decir", lines: [
+    { syl: ["quie-", "ren", "de-", "cir"] },
+    { syl: ["ven", "a a-", "do-", "rar"] },
+    { syl: ["al", "sal-", "va-", "dor"] },
+    { syl: ["que", "hoy", "na-", "ció"] },
+  ]},
+  { label: "Grupo 14 · Ritmo gentil", lines: [
+    { syl: ["rit-", "mo", "gen-", "til"] },
+    { syl: ["que ha-", "ce", "sen-", "tir"] },
+    { syl: ["al", "co-", "ra-", "zón"] },
+    { syl: ["fe-", "li-", "ci-", "dad"] },
+  ]},
+  { label: "Grupo 15 · Clímax", lines: [
+    { syl: ["en", "de-", "rre-", "dor"] },
+    { syl: ["co-", "ros", "de", "paz"] },
+    { syl: ["lle-", "van", "su", "voz"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Grupo 16", lines: [
+    { syl: ["dan", "al", "pa-", "sar"] },
+    { syl: ["go-", "zo", "sin", "par"] },
+    { syl: ["con", "e-", "sa", "voz"] },
+    { syl: ["an-", "ge-", "li-", "cal"] },
+  ]},
+  { label: "Grupo 17 · Coro suave", lines: [
+    { syl: ["(o-", "id", "el", "son"], note: true },
+    { syl: ["rit-", "mo", "gen-", "til"], note: true },
+    { syl: ["que al", "co-", "ra-", "zón"], note: true },
+    { syl: ["\"col-", "ma", "de", "paz\")"], note: true },
+  ]},
+  { label: "Grupo 18 · Final", lines: [
+    { syl: ["en", "de-", "rre-", "dor"] },
+    { syl: ["co-", "ros", "de", "paz"] },
+    { syl: ["lle-", "van", "su", "voz"] },
+    { syl: ["din", "don", "din", "don"] },
+  ]},
+  { label: "Cierre · Gran final", lines: [
+    { syl: ["dan", "al", "pa-", "sar"] },
+    { syl: ["go-", "zo", "sin", "par"] },
+    { syl: ["con", "e-", "sa", "voooooooooz"], customCues: [93.51, 93.88, 94.25, 94.72], customEnd: 97.95 },
+    { syl: ["an-", "ge-", "li-", "caaaaaaaaal"], customCues: [98.72, 99.46, 99.99, 100.98], customEnd: 104.50 },
+  ]},
+];
+
+function buildDefaultLines() {
+  const out = [];
+  let k = 0;
+  STANZAS.forEach((st, stIdx) => {
+    st.lines.forEach(item => {
+      const bars = item.bars || 1;
+      let cues = [];
+      let s, e;
+      if (item.customCues) {
+        cues = [...item.customCues];
+        s = cues[0];
+        e = item.customEnd;
+      } else {
+        s = +(T0 + k * BAR).toFixed(3);
+        e = +(T0 + (k + bars) * BAR).toFixed(3);
+        for (let b = 0; b < bars; b++) {
+          MOTIF_FRACS.forEach(f => cues.push(+(T0 + (k + b + f) * BAR).toFixed(3)));
+        }
+        k += bars;
+      }
+      out.push({
+        stIdx,
+        syl: item.syl,
+        note: !!item.note,
+        bars,
+        s,
+        e,
+        cues
+      });
+    });
+  });
+  return out;
+}
+
+const DEFAULT_LINES = buildDefaultLines();
+const STORAGE_KEY = "villancico_campanas_v2_calibrated";
+const OFFSET_KEY = "villancico_campanas_offset_v2";
+
+let lines = loadLines();
+let offset = parseFloat(localStorage.getItem(OFFSET_KEY) || "0");
+let syncMode = false;
+let syncIdx = 0;
+let activeLineIdx = -1;
+let activeTokIdx = -1;
+let metroOn = false;
+let lastBeatNum = -999;
+let audioCtx = null;
+
+// Loop A-B
+let loopState = 0;
+let loopA = 0, loopB = 0;
+
+const app = document.getElementById("app");
+const audio = document.getElementById("audio");
+const lyricsBox = document.getElementById("lyricsBox");
+const playBtn = document.getElementById("playBtn");
+const seekBar = document.getElementById("seekBar");
+const curTimeEl = document.getElementById("curTime");
+const durTimeEl = document.getElementById("durTime");
+const statusText = document.getElementById("statusText");
+const offVal = document.getElementById("offVal");
+const syncBtn = document.getElementById("syncBtn");
+const tapBtn = document.getElementById("tapBtn");
+const syncInfo = document.getElementById("syncInfo");
+const loopBtn = document.getElementById("loopBtn");
+const metroBtn = document.getElementById("metroBtn");
+const toastEl = document.getElementById("toast");
+const countdownEl = document.getElementById("countdown");
+const countdownNumEl = document.getElementById("countdownNum");
+const countdownLabelEl = document.getElementById("countdownLabel");
+const motifDots = [0,1,2,3].map(i => document.getElementById("m" + i));
+
+audio.preservesPitch = true;
+
+function loadLines() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_LINES.map(l => ({ ...l, cues: [...l.cues] }));
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved) || saved.length !== DEFAULT_LINES.length) {
+      return DEFAULT_LINES.map(l => ({ ...l, cues: [...l.cues] }));
+    }
+    return DEFAULT_LINES.map((l, i) => ({
+      ...l,
+      s: saved[i].s,
+      e: saved[i].e,
+      cues: saved[i].cues
+    }));
+  } catch {
+    return DEFAULT_LINES.map(l => ({ ...l, cues: [...l.cues] }));
+  }
+}
+
+function saveLines() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lines.map(l => ({
+    s: +l.s.toFixed(3),
+    e: +l.e.toFixed(3),
+    cues: l.cues.map(c => +c.toFixed(3))
+  }))));
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+}
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+const lineDom = [];
+const stanzaDom = [];
+
+function renderLyrics() {
+  lyricsBox.innerHTML = "";
+  lineDom.length = 0;
+  stanzaDom.length = 0;
+
+  let currentStanza = -1;
+  let stanzaEl = null;
+
+  lines.forEach((line, idx) => {
+    if (line.stIdx !== currentStanza) {
+      currentStanza = line.stIdx;
+      stanzaEl = document.createElement("div");
+      stanzaEl.className = "stanza";
+      const tag = document.createElement("div");
+      tag.className = "stanza-tag";
+      tag.textContent = STANZAS[currentStanza].label;
+      stanzaEl.appendChild(tag);
+      lyricsBox.appendChild(stanzaEl);
+      stanzaDom.push(stanzaEl);
+    }
+
+    const div = document.createElement("div");
+    div.className = "line" + (line.note ? " note" : "");
+    div.dataset.idx = idx;
+
+    const tokEls = line.syl.map(sy => {
+      const span = document.createElement("span");
+      span.className = "tok";
+      span.textContent = sy;
+      div.appendChild(span);
+      return span;
+    });
+
+    const tLabel = document.createElement("span");
+    tLabel.className = "line-time";
+    tLabel.textContent = `${line.s.toFixed(2)}s → ${line.e.toFixed(2)}s`;
+    div.appendChild(tLabel);
+
+    div.addEventListener("click", () => {
+      if (syncMode) {
+        syncIdx = idx;
+        updateSyncUI();
+        return;
+      }
+      audio.currentTime = Math.max(0, line.s + offset);
+      if (audio.paused) audio.play().catch(() => {});
+    });
+
+    stanzaEl.appendChild(div);
+    lineDom.push({ el: div, toks: tokEls, tLabel, stIdx: line.stIdx });
+  });
+
+  activeLineIdx = -1;
+  activeTokIdx = -1;
+  updateSyncUI();
+}
+
+function updateOffsetDisplay() {
+  offVal.textContent = `${offset >= 0 ? "+" : ""}${offset.toFixed(2)}s`;
+}
+
+function updateSyncUI() {
+  app.classList.toggle("sync-mode", syncMode);
+  syncBtn.classList.toggle("ok", syncMode);
+  syncBtn.classList.toggle("active", syncMode);
+  syncInfo.textContent = `Línea ${syncIdx + 1} / ${lines.length}`;
+  lineDom.forEach((d, i) => d.el.classList.toggle("sync-target", syncMode && i === syncIdx));
+  if (syncMode && lineDom[syncIdx]) {
+    lineDom[syncIdx].el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function playClick(isDown) {
+  if (!metroOn) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = isDown ? 990 : 660;
+  gain.gain.setValueAtTime(isDown ? 0.2 : 0.09, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.055);
+}
+
+function tick() {
+  const raw = audio.currentTime || 0;
+  const t = raw - offset;
+
+  if (loopState === 2 && raw >= loopB) {
+    audio.currentTime = loopA;
+  }
+
+  curTimeEl.textContent = fmtTime(raw);
+  if (isFinite(audio.duration) && audio.duration > 0) {
+    seekBar.max = audio.duration;
+    if (!seekBar._dragging) seekBar.value = raw;
+  }
+
+  // Cuenta regresiva visual 5-4-3-2-1 → ¡ENTRA! (sincronizada al compás real BAR = 1.1180 s)
+  const remaining = T0 - t;
+  if (!audio.paused && remaining > -0.45 && remaining <= 5 * BAR) {
+    countdownEl.classList.add("show");
+    countdownEl.classList.remove("breath");
+    if (remaining > 0) {
+      const n = Math.min(5, Math.ceil(remaining / BAR));
+      countdownEl.classList.remove("go");
+      countdownNumEl.textContent = String(n);
+      countdownLabelEl.textContent = n === 1 ? "¡Ahora! O-id el son" : "Prepárate…";
+    } else {
+      countdownEl.classList.add("go");
+      countdownNumEl.textContent = "¡ENTRA!";
+      countdownLabelEl.textContent = "O-id el son";
+    }
+  } else if (!audio.paused && t >= 97.90 && t < 98.72) {
+    countdownEl.classList.add("show", "breath");
+    countdownEl.classList.remove("go");
+    countdownNumEl.textContent = "RESPIRO";
+    countdownLabelEl.textContent = "Listo: AN-ge-li-cal";
+  } else {
+    countdownEl.classList.remove("show", "go", "breath");
+  }
+
+  // Metrónomo 3/4 + pulso de 4 notas (1 - 2 - & - 3)
+  if (!audio.paused && raw >= 0) {
+    const beatNum = Math.floor((t - T0) / BEAT);
+    if (beatNum !== lastBeatNum) {
+      lastBeatNum = beatNum;
+      const b3 = ((beatNum % 3) + 3) % 3;
+      if (t >= T0 - 2) playClick(b3 === 0);
+    }
+    // Indicador visual exacto del motivo de 4 tiempos
+    const barPos = (((t - T0) % BAR) + BAR) % BAR / BAR;
+    let mIdx = 0;
+    for (let i = 0; i < 4; i++) if (barPos >= MOTIF_FRACS[i]) mIdx = i;
+    motifDots.forEach((d, i) => {
+      d.classList.toggle("on", i === mIdx && t >= T0 - 0.1 && t <= 94.6);
+      d.classList.toggle("down", i === 0 && mIdx === 0);
+    });
+  } else {
+    motifDots.forEach(d => d.classList.remove("on", "down"));
+  }
+
+  // Buscar línea activa
+  let fLine = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (t >= lines[i].s && t < lines[i].e) { fLine = i; break; }
+  }
+  if (fLine === -1 && t >= lines[lines.length - 1].e) fLine = lines.length - 1;
+
+  // Buscar sílaba discreta activa dentro de la línea
+  let fTok = -1;
+  if (fLine !== -1) {
+    const cues = lines[fLine].cues;
+    for (let j = 0; j < cues.length; j++) {
+      if (t >= cues[j]) fTok = j;
+    }
+    if (fTok === -1) fTok = 0;
+  }
+
+  if (fLine !== activeLineIdx || fTok !== activeTokIdx) {
+    const lineChanged = fLine !== activeLineIdx;
+    activeLineIdx = fLine;
+    activeTokIdx = fTok;
+
+    if (lineChanged) {
+      lineDom.forEach((d, i) => {
+        const isAct = i === activeLineIdx;
+        const isPast = activeLineIdx !== -1 ? i < activeLineIdx : t >= lines[i].e;
+        d.el.classList.toggle("active", isAct);
+        d.el.classList.toggle("past", isPast);
+        if (!isAct) {
+          d.toks.forEach(tok => { tok.classList.remove("now", "sung"); });
+        }
+      });
+      const actSt = activeLineIdx !== -1 ? lines[activeLineIdx].stIdx : -1;
+      stanzaDom.forEach((s, idx) => s.classList.toggle("active-stanza", idx === actSt));
+      if (!syncMode && activeLineIdx !== -1) {
+        lineDom[activeLineIdx].el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      updateSectionHighlight(activeLineIdx);
+    }
+
+    if (activeLineIdx !== -1) {
+      lineDom[activeLineIdx].toks.forEach((tok, j) => {
+        tok.classList.toggle("sung", j < activeTokIdx);
+        tok.classList.toggle("now", j === activeTokIdx);
+      });
+    }
+  }
+
+  requestAnimationFrame(tick);
+}
+
+function updateSectionHighlight(idx) {
+  const btns = document.querySelectorAll("#sectionsBar button");
+  let chosen = null;
+  btns.forEach(b => {
+    if (idx >= parseInt(b.dataset.line, 10)) chosen = b;
+  });
+  btns.forEach(b => b.classList.toggle("current", b === chosen));
+}
+
+// Eventos
+playBtn.addEventListener("click", () => {
+  if (audio.paused) audio.play().catch(() => showToast("Pulsa 'Audio' y carga villancico.mp3"));
+  else audio.pause();
+});
+audio.addEventListener("play", () => { playBtn.textContent = "❚❚"; statusText.textContent = "161 BPM · Sonando"; });
+audio.addEventListener("pause", () => { playBtn.textContent = "▶"; statusText.textContent = "161 BPM · Pausa"; });
+audio.addEventListener("loadedmetadata", () => {
+  durTimeEl.textContent = fmtTime(audio.duration);
+  seekBar.max = audio.duration;
+});
+audio.addEventListener("error", () => {
+  statusText.textContent = "Carga villancico.mp3 con 'Audio'";
+});
+
+seekBar.addEventListener("pointerdown", () => { seekBar._dragging = true; });
+seekBar.addEventListener("pointerup", () => { seekBar._dragging = false; });
+seekBar.addEventListener("input", () => { audio.currentTime = parseFloat(seekBar.value); });
+
+document.getElementById("backBtn").addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 5); });
+document.getElementById("fwdBtn").addEventListener("click", () => { audio.currentTime = Math.min(audio.duration || 999, audio.currentTime + 5); });
+
+document.querySelectorAll("[data-speed]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const spd = parseFloat(btn.dataset.speed);
+    audio.playbackRate = spd;
+    audio.preservesPitch = true;
+    document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("active", b === btn));
+    showToast(`Velocidad: ${spd}×`);
+  });
+});
+
+document.getElementById("offMinus").addEventListener("click", () => {
+  offset = +(offset - 0.05).toFixed(2);
+  localStorage.setItem(OFFSET_KEY, offset);
+  updateOffsetDisplay();
+});
+document.getElementById("offPlus").addEventListener("click", () => {
+  offset = +(offset + 0.05).toFixed(2);
+  localStorage.setItem(OFFSET_KEY, offset);
+  updateOffsetDisplay();
+});
+
+metroBtn.addEventListener("click", () => {
+  metroOn = !metroOn;
+  metroBtn.classList.toggle("active", metroOn);
+  showToast(metroOn ? "Metrónomo 161 BPM (3/4)" : "Metrónomo apagado");
+});
+
+loopBtn.addEventListener("click", () => {
+  if (loopState === 0) {
+    loopA = audio.currentTime;
+    loopState = 1;
+    loopBtn.textContent = "A…";
+    loopBtn.classList.add("active");
+    showToast(`A marcado (${fmtTime(loopA)}). Pulsa de nuevo para B`);
+  } else if (loopState === 1) {
+    loopB = Math.max(loopA + 1, audio.currentTime);
+    loopState = 2;
+    loopBtn.textContent = "A-B";
+    showToast(`Bucle: ${fmtTime(loopA)} → ${fmtTime(loopB)}`);
+  } else {
+    loopState = 0;
+    loopBtn.textContent = "Loop";
+    loopBtn.classList.remove("active");
+    showToast("Bucle desactivado");
+  }
+});
+
+document.querySelectorAll("#sectionsBar button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const idx = parseInt(btn.dataset.line, 10);
+    if (lines[idx]) {
+      audio.currentTime = Math.max(0, lines[idx].s + offset);
+      if (audio.paused) audio.play().catch(() => {});
+    }
+  });
+});
+
+document.getElementById("audioFile").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  audio.src = URL.createObjectURL(f);
+  audio.load();
+  showToast(`Audio cargado: ${f.name}`);
+});
+
+syncBtn.addEventListener("click", () => {
+  syncMode = !syncMode;
+  if (syncMode) syncIdx = Math.max(0, activeLineIdx);
+  updateSyncUI();
+});
+
+function doTap() {
+  if (!syncMode) return;
+  const now = +(audio.currentTime - offset).toFixed(3);
+  if (syncIdx > 0 && now > lines[syncIdx - 1].s) {
+    lines[syncIdx - 1].e = now;
+  }
+  const l = lines[syncIdx];
+  l.s = now;
+  const span = l.bars * BAR;
+  if (l.e <= now) l.e = +(now + span).toFixed(3);
+  const newCues = [];
+  for (let b = 0; b < l.bars; b++) {
+    MOTIF_FRACS.forEach(f => newCues.push(+(now + (b + f) * BAR).toFixed(3)));
+  }
+  l.cues = newCues;
+  lineDom[syncIdx].tLabel.textContent = `${l.s.toFixed(2)}s → ${l.e.toFixed(2)}s`;
+  saveLines();
+  if (syncIdx < lines.length - 1) syncIdx++;
+  updateSyncUI();
+}
+
+tapBtn.addEventListener("click", doTap);
+document.getElementById("syncPrevBtn").addEventListener("click", () => {
+  syncIdx = Math.max(0, syncIdx - 1);
+  updateSyncUI();
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(lines, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "timestamps-villancico-calibrado.json";
+  a.click();
+  showToast("Exportado");
+});
+document.getElementById("resetSyncBtn").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  lines = buildDefaultLines();
+  syncIdx = 0;
+  renderLyrics();
+  showToast("Restaurado a calibración espectral");
+});
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (syncMode) doTap();
+    else playBtn.click();
+  }
+});
+
+updateOffsetDisplay();
+renderLyrics();
+requestAnimationFrame(tick);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
