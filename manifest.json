@@ -4,7 +4,7 @@
   "description": "Karaoke y control de tempo calibrado a 161 BPM para ensayo y presentación.",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0c1017",
   "theme_color": "#0c1017",
   "icons": [

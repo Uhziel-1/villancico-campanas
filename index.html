@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Villancico de las Campanas — Karaoke Calibrado</title>
+  <title>Villancico de las Campanas — Cuarteto</title>
   <meta name="theme-color" content="#0c1017" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -163,10 +163,14 @@
     .lyrics-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 30vh 14px 38vh;
+      min-height: 0;
+      padding: 0 14px;
       scroll-behavior: smooth;
       text-align: center;
     }
+
+    .lyrics-scroll::before { content: ""; display: block; height: 30vh; }
+    .lyrics-scroll::after { content: ""; display: block; height: 38vh; }
 
     .stanza {
       margin: 0 auto 20px;
@@ -347,7 +351,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s;
-      z-index: 20;
+      z-index: 60;
       white-space: nowrap;
     }
     .toast.show { opacity: 1; }
@@ -402,6 +406,90 @@
       color: var(--text-soft);
       margin-top: 5px;
     }
+    /* ===== CUARTETO: colores por voz ===== */
+    :root { --v0: #ffd166; --v1: #5cc8ff; --v2: #ff8fab; --v3: #7ddc8a; }
+
+    .roles { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; margin-top: 3px; }
+    .role-chip {
+      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+      font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
+      border: 1px solid var(--c); color: var(--c);
+    }
+    .role-chip.L, .role-chip.A { background: var(--c); color: #10151d; }
+    .role-chip.N, .role-chip.H { background: transparent; }
+    .role-chip.S { border-color: #3a465d; color: #66738b; }
+    .role-text { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+    .role-text.own { font-size: 16px; font-weight: 800; color: var(--c); }
+    .line.not-mine .tok { opacity: 0.5; }
+    .line .role-chip.other { opacity: 0.35; }
+    .countdown { max-width: 92vw; }
+
+    select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 8px; font-size: 12px; font-weight: 600; max-width: 150px;
+    }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    @media (max-width: 520px) {
+      header { flex-wrap: wrap; }
+      .title-wrap, .header-actions { width: 100%; }
+      .header-actions > * { flex: 1; }
+    }
+    @media (min-width: 900px) { .toast { font-size: 18px; padding: 10px 20px; } }
+
+    /* ===== MODO ESCENARIO (laptop) ===== */
+    .stage { position: fixed; inset: 0; z-index: 40; background: #070a10; display: none; flex-direction: column; }
+    .stage.open { display: flex; }
+    .stage-progress { height: 6px; background: #1a2130; flex-shrink: 0; }
+    .stage-progress i { display: block; height: 100%; width: 0; background: var(--gold); }
+    .stage-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 14px; flex-shrink: 0; transition: opacity 0.2s; }
+    .stage.playing .stage-bar { opacity: 0.4; }
+    .stage.playing .stage-bar:hover, .stage-bar:focus-within { opacity: 1; }
+    .stage-bar button, .stage-bar select { font-size: 14px; padding: 8px 12px; }
+    .stage-bar .grow { flex: 1; }
+    .stage-time { font-size: 15px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+
+    .stage-main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; padding: 0 2vw; text-align: center; overflow: hidden; }
+    .stage-who { font-size: 3.6vh; font-weight: 800; line-height: 1.2; color: var(--c, var(--text)); }
+    .stage-text { width: 100%; font-size: min(18vh, 11vw); font-weight: 800; line-height: 1.15; white-space: nowrap; color: #f6f8fc; }
+    .stage-text span { border-radius: 0.12em; }
+    .stage-text .sung { color: #8792a6; }
+    .stage-text .now { background: var(--c, #fff); color: #0a0d14; }
+    .stage.my-rest .stage-text { opacity: 0.45; }
+    .stage-text.big { color: var(--gold); font-variant-numeric: tabular-nums; }
+    .stage-text.breath { color: var(--down); }
+    .stage-next { min-height: 6.5vh; font-size: min(5.2vh, 4.4vw); font-weight: 600; line-height: 1.25; color: #aab5c8; white-space: nowrap; }
+
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vw; padding: 0 1vw 1vw; height: 35vh; flex-shrink: 0; }
+    .card {
+      border: 4px solid #263044; border-radius: 16px; background: #0e131d; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 1.4vh 0.8vw; min-width: 0; overflow: hidden; text-align: center;
+    }
+    .card-name { max-width: 100%; font-size: min(3.6vh, 2.4vw); font-weight: 800; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-state { font-size: min(8vh, 4.4vw); font-weight: 900; line-height: 1.05; white-space: nowrap; }
+    .card-foot { min-height: 3.8vh; font-size: min(3.2vh, 1.9vw); font-weight: 700; line-height: 1.2; color: var(--text-soft); white-space: nowrap; }
+    .card.L, .card.A { background: var(--c); border-color: var(--c); color: #0a0d14; }
+    .card.L .card-name, .card.L .card-foot, .card.A .card-name, .card.A .card-foot { color: #0a0d14; }
+    .card.N, .card.H { border-color: var(--c); }
+    .card-state .off { opacity: 0.35; }
+    .stage-extra { display: none; font-size: min(9vh, 6vw); font-weight: 800; line-height: 1.15; white-space: nowrap; color: var(--c); }
+    .stage-extra.show { display: block; }
+    .stage-extra .name { font-size: 0.45em; margin-right: 0.6em; vertical-align: middle; }
+    .stage-extra .now { background: var(--c); color: #0a0d14; border-radius: 0.12em; }
+    .card.S .card-state { color: #66738b; }
+    .card.S.soon { border-color: var(--c); }
+    .card.S.soon .card-state { color: var(--c); font-size: min(15vh, 9vw); }
+    .card.dim { opacity: 0.3; }
+
+    /* Diálogo de voces */
+    dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: min(420px, 92vw); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    dialog h2 { margin: 0 0 12px; font-size: 18px; }
+    dialog label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 700; color: var(--c, var(--text-soft)); }
+    dialog input, dialog select { width: 100%; max-width: none; font-size: 16px; padding: 9px 10px; border-radius: 10px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    dialog .row button { font-size: 14px; padding: 9px 16px; }
   </style>
 </head>
 <body>
@@ -420,6 +508,8 @@
       </div>
     </div>
     <div class="header-actions">
+      <button id="stageBtn" title="Letra gigante para la laptop (E)">Escenario</button>
+      <button id="voicesBtn" title="Nombres de los cuatro">Voces</button>
       <label class="file-btn" title="Cargar MP3 si no suena">
         Audio
         <input type="file" id="audioFile" accept="audio/*" />
@@ -431,10 +521,12 @@
   <nav class="sections" id="sectionsBar">
     <button data-line="0">1. Oid el son</button>
     <button data-line="12">2. En derredor</button>
-    <button data-line="23">3. Gozo / voz</button>
-    <button data-line="35">4. Repite</button>
-    <button data-line="55">5. Clímax</button>
-    <button data-line="67">6. Final</button>
+    <button data-line="23">3. En derredor (notas)</button>
+    <button data-line="31">4. Oid (suave)</button>
+    <button data-line="35">5. Repite</button>
+    <button data-line="55">6. Clímax</button>
+    <button data-line="63">7. Solo voz 4</button>
+    <button data-line="67">8. Final</button>
   </nav>
 
   <main class="lyrics-scroll" id="lyricsBox"></main>
@@ -468,6 +560,17 @@
 
     <div class="mini-row">
       <div class="chip-group">
+        <label class="chip-label" for="myVoice">Ensayar:</label>
+        <select id="myVoice" class="voice-select"></select>
+      </div>
+      <div class="chip-group">
+        <button class="note-btn" title="Da la nota de entrada (N)">Dar nota</button>
+        <button class="silent-btn" title="La letra avanza sin sonido">Con pista</button>
+      </div>
+    </div>
+
+    <div class="mini-row">
+      <div class="chip-group">
         <span class="chip-label">Vel:</span>
         <button data-speed="0.7">0.7×</button>
         <button data-speed="0.85">0.85×</button>
@@ -488,6 +591,43 @@
   <div class="countdown-num" id="countdownNum">5</div>
   <div class="countdown-label" id="countdownLabel">Prepárate</div>
 </div>
+<div class="stage" id="stage">
+  <div class="stage-progress"><i id="stageProg"></i></div>
+  <div class="stage-bar">
+    <button id="stPlay">▶ Empezar</button>
+    <button id="stRestart" title="Volver al inicio (R)">Reiniciar</button>
+    <button id="stBack" title="Retroceder un compás (←)">◀ compás</button>
+    <button id="stFwd" title="Avanzar un compás (→)">compás ▶</button>
+    <button class="silent-btn" title="La letra avanza sin sonido">Con pista</button>
+    <button class="note-btn" title="Da la nota de entrada (N)">Dar nota</button>
+    <select class="voice-select" aria-label="Voz que ensaya"></select>
+    <button id="stVoices">Voces</button>
+    <span class="grow"></span>
+    <span class="stage-time" id="stTime">0:00</span>
+    <button id="stFull" title="Pantalla completa (F)">Pantalla completa</button>
+    <button id="stExit" title="Ver la lista completa (E)">Ver lista</button>
+  </div>
+  <div class="stage-main">
+    <div class="stage-who" id="stWho"></div>
+    <div class="stage-text" id="stText"></div>
+    <div class="stage-extra" id="stExtra"></div>
+    <div class="stage-next" id="stNext"></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</div>
+
+<dialog id="voicesDlg">
+  <form method="dialog">
+    <h2>Voces del cuarteto</h2>
+    <div id="nameFields"></div>
+    <label for="sylMode">Las notas largas se muestran como</label>
+    <select id="sylMode">
+      <option value="bell">din / don</option>
+      <option value="uh">uuuh</option>
+    </select>
+    <div class="row"><button value="cancel">Cancelar</button><button value="ok" class="active" id="voicesSave">Guardar</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata" src="./villancico.mp3"></audio>
 
@@ -503,7 +643,7 @@
       [0, 1/3, 1/2, 2/3] del compás  (negra – corchea – corchea – negra)
   - Final medido directamente en los picos de ataque reales:
       con(93.51) e(93.88) sa(94.25) vooooooooz(94.72..97.95)
-      an-(98.72) ge-(99.46) li-(99.99) caaaaaaaaal(100.98..104.50)
+      an-(98.72) ge-(99.46) li-(99.99) caaaaaaaaal(100.98..109.00)
 */
 const T0 = 10.780;
 const BAR = 1.1180;
@@ -630,7 +770,7 @@ const STANZAS = [
     { syl: ["dan", "al", "pa-", "sar"] },
     { syl: ["go-", "zo", "sin", "par"] },
     { syl: ["con", "e-", "sa", "voooooooooz"], customCues: [93.51, 93.88, 94.25, 94.72], customEnd: 97.95 },
-    { syl: ["an-", "ge-", "li-", "caaaaaaaaal"], customCues: [98.72, 99.46, 99.99, 100.98], customEnd: 104.50 },
+    { syl: ["an-", "ge-", "li-", "caaaaaaaaal"], customCues: [98.72, 99.46, 99.99, 100.98], customEnd: 109.00 },
   ]},
 ];
 
@@ -669,6 +809,73 @@ function buildDefaultLines() {
 }
 
 const DEFAULT_LINES = buildDefaultLines();
+
+/*
+  CUARTETO — qué hace cada voz, por compás (1 = "O-id el son").
+  L = letra · N = nota larga · H = boca cerrada · S = silencio · A = "aleluya"
+  Orden de las letras: voz 1, voz 2, voz 3, voz 4 (bajo).
+*/
+const PARTS = [
+  [1, "LSSS"], [5, "LNSS"], [9, "LNNS"], [13, "LLLL"], [17, "LLAL"], [21, "LLLL"],
+  [25, "LNNN"], [33, "LHHH"],
+  [37, "LNSS"], [41, "LNNS"], [45, "LLLL"], [49, "LLAL"], [53, "LLLL"],
+  [57, "LNNN"], [65, "HHHL"], [68, "LLLL"]
+];
+// Notas medidas en el espectrograma: [compás inicial, notas de compases seguidos]
+const NOTES = [
+  [[1, "F#3"]],
+  [[5, "D#4 C#4 B3 A#3 D#4 C#4 B3"], [25, "A#3"], [29, "D#4 B3 C#4 B3 D#4 D#4 D#4 D#4 D#4 C#4 B3 A#3 D#4 C#4 B3"], [57, "A#3"], [61, "D#4 B3 C#4 B3 A#3 A#3"]],
+  [[9, "B3 A#3 G#3"], [17, "A#3"], [25, "F#3"], [29, "A#3 G#3 A#3 G#3 A#3 A#3 A#3 A#3"], [41, "B3 A#3 G#3"], [49, "A#3"], [57, "F#3"], [61, "A#3 G#3 A#3 G#3 F#3 F#3"]],
+  [[13, "G#2"], [25, "A#2 A#2 A#2 A#2 D#3 B2 A#2 G#2 D#2 D#2 D#2 D#2"], [45, "G#2"], [57, "A#2 A#2 A#2 A#2 D#3 B2 A#2 G#2"]]
+];
+// Texto propio de una voz, distinto de la letra principal: compás → [[fracción del compás, sílaba], ...]
+// Aleluya (voz 3): uno largo de dos compases y dos rápidos con el ritmo de la melodía.
+const FAST_ALE = [[0, "a"], [1 / 3, "le"], [1 / 2, "lu"], [2 / 3, "ya"]];
+const ALELUYA = [[[0, "aaa"]], [[0, "le"], [1 / 2, "lu"], [2 / 3, "ya"]], FAST_ALE, FAST_ALE];
+// Din don a dos ritmos: voces 3 y 4 dan una nota por compás; voz 2 agrega otra en el tercer tiempo.
+const TWO_BELLS = [[0, "dooon"], [2 / 3, "din"]];
+const OWN = [{}, {}, {}, {}];
+[17, 49].forEach(b => ALELUYA.forEach((s, i) => { OWN[2][b + i] = s; }));
+[26, 28, 58, 60].forEach(b => { OWN[1][b] = TWO_BELLS; });
+
+const noteAt = NOTES.map(groups => {
+  const map = {};
+  groups.forEach(([bar, list]) => list.split(" ").forEach((n, i) => { map[bar + i] = n; }));
+  return map;
+});
+(() => {
+  let bar = 1;
+  DEFAULT_LINES.forEach(l => {
+    l.bar = bar;
+    let roles = PARTS[0][1];
+    PARTS.forEach(([b, r]) => { if (bar >= b) roles = r; });
+    l.roles = roles;
+    bar += l.bars;
+  });
+})();
+
+const SOLFA = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+const noteName = n => n ? SOLFA[n[0]] + (n[1] === "#" ? "♯" : "") : "";
+function noteFreq(n) {
+  const semis = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + (n[1] === "#" ? 1 : 0);
+  return 440 * Math.pow(2, (semis - 9) / 12 + (Number(n.slice(-1)) - 4));
+}
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }
+};
+const NAMES_KEY = "villancico_voces_v1";
+let voiceNames = ["Voz 1", "Voz 2", "Voz 3", "Voz 4"];
+try {
+  const saved = JSON.parse(store.get(NAMES_KEY));
+  if (Array.isArray(saved) && saved.length === 4) voiceNames = saved.map(String);
+} catch { /* nombres por defecto */ }
+let sylMode = store.get("villancico_silabas") === "uh" ? "uh" : "bell";
+let myVoice = -1;              // -1 = los cuatro
+let silent = store.get("villancico_sin_pista") === "1";
+let stageOpen = false;
+
 const STORAGE_KEY = "villancico_campanas_v2_calibrated";
 const OFFSET_KEY = "villancico_campanas_offset_v2";
 
@@ -716,6 +923,9 @@ function loadLines() {
     if (!Array.isArray(saved) || saved.length !== DEFAULT_LINES.length) {
       return DEFAULT_LINES.map(l => ({ ...l, cues: [...l.cues] }));
     }
+    // Calibraciones guardadas antes de corregir el final (104.50 s → 109.00 s)
+    const last = saved[saved.length - 1];
+    if (last.e === 104.5) last.e = DEFAULT_LINES[DEFAULT_LINES.length - 1].e;
     return DEFAULT_LINES.map((l, i) => ({
       ...l,
       s: saved[i].s,
@@ -785,6 +995,10 @@ function renderLyrics() {
       return span;
     });
 
+    const rolesEl = document.createElement("div");
+    rolesEl.className = "roles";
+    div.appendChild(rolesEl);
+
     const tLabel = document.createElement("span");
     tLabel.className = "line-time";
     tLabel.textContent = `${line.s.toFixed(2)}s → ${line.e.toFixed(2)}s`;
@@ -801,11 +1015,12 @@ function renderLyrics() {
     });
 
     stanzaEl.appendChild(div);
-    lineDom.push({ el: div, toks: tokEls, tLabel, stIdx: line.stIdx });
+    lineDom.push({ el: div, toks: tokEls, rolesEl, tLabel, stIdx: line.stIdx });
   });
 
   activeLineIdx = -1;
   activeTokIdx = -1;
+  renderRoles();
   updateSyncUI();
 }
 
@@ -875,7 +1090,13 @@ function tick() {
     countdownNumEl.textContent = "RESPIRO";
     countdownLabelEl.textContent = "Listo: AN-ge-li-cal";
   } else {
-    countdownEl.classList.remove("show", "go", "breath");
+    const en = audio.paused ? null : upcomingEntry(t);
+    countdownEl.classList.remove("go", "breath");
+    countdownEl.classList.toggle("show", !!en);
+    if (en) {
+      countdownNumEl.textContent = String(en.n);
+      countdownLabelEl.textContent = `Entra ${en.names}`;
+    }
   }
 
   // Metrónomo 3/4 + pulso de 4 notas (1 - 2 - & - 3)
@@ -914,6 +1135,8 @@ function tick() {
     }
     if (fTok === -1) fTok = 0;
   }
+
+  if (stageOpen) updateStage(t, raw, fLine, fTok);
 
   if (fLine !== activeLineIdx || fTok !== activeTokIdx) {
     const lineChanged = fLine !== activeLineIdx;
@@ -960,11 +1183,11 @@ function updateSectionHighlight(idx) {
 
 // Eventos
 playBtn.addEventListener("click", () => {
-  if (audio.paused) audio.play().catch(() => showToast("Pulsa 'Audio' y carga villancico.mp3"));
+  if (audio.paused) { skipIntroIfSilent(); audio.play().catch(() => showToast("Pulsa 'Audio' y carga villancico.mp3")); }
   else audio.pause();
 });
-audio.addEventListener("play", () => { playBtn.textContent = "❚❚"; statusText.textContent = "161 BPM · Sonando"; });
-audio.addEventListener("pause", () => { playBtn.textContent = "▶"; statusText.textContent = "161 BPM · Pausa"; });
+audio.addEventListener("play", () => { playBtn.textContent = "❚❚"; statusText.textContent = "161 BPM · Sonando"; updateStageUI(); });
+audio.addEventListener("pause", () => { playBtn.textContent = "▶"; statusText.textContent = "161 BPM · Pausa"; updateStageUI(); });
 audio.addEventListener("loadedmetadata", () => {
   durTimeEl.textContent = fmtTime(audio.duration);
   seekBar.max = audio.duration;
@@ -1094,15 +1317,395 @@ document.getElementById("resetSyncBtn").addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", e => {
+  if (voicesDlg.open || e.ctrlKey || e.metaKey || e.altKey || /^(SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.code === "Space") {
     e.preventDefault();
     if (syncMode) doTap();
     else playBtn.click();
+    return;
   }
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === "arrowleft") { e.preventDefault(); nudge(-1); }
+  else if (k === "arrowright") { e.preventDefault(); nudge(1); }
+  else if (k === "r") restart();
+  else if (k === "n") giveNote();
+  else if (k === "e") setStage(!stageOpen, true);
+  else if (k === "f") toggleFull();
 });
+
+/* ===== CUARTETO: interfaz ===== */
+const $ = id => document.getElementById(id);
+const stageEl = $("stage"), stWho = $("stWho"), stText = $("stText"), stNext = $("stNext"), voicesDlg = $("voicesDlg");
+
+const heldText = line => sylMode === "uh" ? "uuuh" : (line.bar % 2 ? "diiin" : "dooon");
+// Lo que canta una voz cuando no lleva la letra principal
+function ownParts(v, line) {
+  if (line.roles[v] === "H") return [[0, "mmm"]];
+  const own = OWN[v][line.bar];
+  if (!own) return [[0, heldText(line)]];
+  return line.roles[v] === "N" && sylMode === "uh" ? own.map(([f], i) => [f, i ? "uh" : "uuuh"]) : own;
+}
+const ownText = (v, line) => ownParts(v, line).map(p => p[1]).join(line.roles[v] === "A" ? "" : " ");
+const joinNames = vs => vs.map(v => voiceNames[v]).join(vs.length === 2 ? " y " : ", ");
+const singers = line => [0, 1, 2, 3].filter(v => line.roles[v] === "L");
+function whoLabel(line) {
+  const vs = singers(line);
+  return vs.length === 4 ? "Todos" : joinNames(vs);
+}
+
+// Próximo cambio de papel de una voz a partir de la línea i
+function nextChange(v, i) {
+  const cur = i < 0 ? "S" : lines[i].roles[v];
+  for (let j = i + 1; j < lines.length; j++) if (lines[j].roles[v] !== cur) return j;
+  return -1;
+}
+
+// Entradas desde el silencio (para la cuenta 3-2-1 de la vista de lista)
+function upcomingEntry(t) {
+  for (let i = 1; i < lines.length; i++) {
+    const left = lines[i].s - t;
+    if (left <= 0) continue;
+    if (left > 3 * BAR) return null;
+    const vs = [0, 1, 2, 3].filter(v => lines[i].roles[v] !== "S" && lines[i - 1].roles[v] === "S" && (myVoice < 0 || myVoice === v));
+    if (vs.length) return { n: Math.ceil(left / BAR), names: joinNames(vs) };
+  }
+  return null;
+}
+
+function renderRoles() {
+  lineDom.forEach((d, i) => {
+    const line = lines[i];
+    d.rolesEl.replaceChildren();
+    [0, 1, 2, 3].forEach(v => {
+      const c = document.createElement("span");
+      c.className = `role-chip ${line.roles[v]}` + (myVoice >= 0 && myVoice !== v ? " other" : "");
+      c.style.setProperty("--c", `var(--v${v})`);
+      c.textContent = v + 1;
+      c.title = voiceNames[v];
+      d.rolesEl.appendChild(c);
+    });
+    const groups = new Map();
+    [0, 1, 2, 3].forEach(v => {
+      if (!"NHA".includes(line.roles[v]) || (myVoice >= 0 && myVoice !== v)) return;
+      const txt = ownText(v, line);
+      groups.set(txt, [...(groups.get(txt) || []), v]);
+    });
+    groups.forEach((vs, txt) => {
+      const s = document.createElement("span");
+      s.className = "role-text" + (line.roles[vs[0]] === "A" ? " own" : "");
+      s.style.setProperty("--c", `var(--v${vs[0]})`);
+      s.textContent = `${joinNames(vs)}: ${txt}`;
+      d.rolesEl.appendChild(s);
+    });
+    d.el.classList.toggle("not-mine", myVoice >= 0 && line.roles[myVoice] !== "L");
+  });
+}
+
+const cardDom = [0, 1, 2, 3].map(v => {
+  const el = document.createElement("div");
+  el.style.setProperty("--c", `var(--v${v})`);
+  const [name, state, foot] = ["card-name", "card-state", "card-foot"].map(cls => {
+    const x = document.createElement("div");
+    x.className = cls;
+    el.appendChild(x);
+    return x;
+  });
+  $("cards").appendChild(el);
+  return { el, name, state, foot };
+});
+const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+const setClass = (el, s) => { if (el.className !== s) el.className = s; };
+
+// Une las sílabas en palabras: "co-","ra-","zón" → corazón
+function sylParts(line) {
+  return line.syl.map(s => {
+    const clean = s.replace(/[()"]/g, "");
+    return clean.endsWith("-") ? [clean.slice(0, -1), ""] : [clean, " "];
+  });
+}
+const lineText = line => sylParts(line).map(p => p.join("")).join("").trim();
+
+// Escribe sílabas y marca la actual sin rehacer el elemento en cada cuadro
+function showParts(el, parts, idx, joint, offClass, nowClass) {
+  const key = parts.map(p => p[1]).join("|") + "#" + idx;
+  if (el.dataset.key === key && el.childElementCount) return;
+  el.dataset.key = key;
+  el.replaceChildren();
+  parts.forEach(([, s], i) => {
+    const x = document.createElement("span");
+    x.textContent = s;
+    x.className = i === idx ? nowClass : offClass;
+    el.append(x, joint);
+  });
+}
+const partIndex = (parts, pos) => parts.reduce((k, [f], i) => (pos >= f - 1e-6 ? i : k), 0);
+const stExtra = $("stExtra"), stExtraName = document.createElement("span"), stExtraText = document.createElement("span");
+stExtraName.className = "name";
+stExtra.append(stExtraName, stExtraText);
+
+let stageKey = "";
+let stageToks = [];
+function fitStageText() {
+  stText.style.fontSize = "";
+  const box = stText.clientWidth;
+  const need = stText.scrollWidth;
+  if (need > box && box > 0) stText.style.fontSize = `${parseFloat(getComputedStyle(stText).fontSize) * box / need * 0.98}px`;
+}
+function stageMessage(key, cls, who, big, next) {
+  if (stageKey === key) return;
+  stageKey = key;
+  stageToks = [];
+  stWho.style.setProperty("--c", "var(--text-soft)");
+  setText(stWho, who);
+  setClass(stText, "stage-text " + cls);
+  stText.textContent = big;
+  setText(stNext, next);
+  fitStageText();
+}
+
+const ROLE_WORD = { A: "aleluya", L: "letra", N: "nota larga", H: "boca cerrada", S: "silencio" };
+function updateStage(t, raw, fLine, fTok) {
+  const lastEnd = lines[lines.length - 1].e;
+  const started = t >= lines[0].s;
+  const finished = t >= lastEnd;
+  const breath = fLine === -1 && started && !finished;
+
+  setText($("stTime"), `${fmtTime(raw)} / ${fmtTime(audio.duration)}`);
+  $("stageProg").style.width = `${Math.min(100, raw / (audio.duration || 112.5) * 100)}%`;
+
+  // Centro: cuenta inicial, letra, respiro o final
+  if (!started) {
+    const left = Math.ceil((lines[0].s - t) / BAR);
+    const next = `${whoLabel(lines[0])}: ${lineText(lines[0])}`;
+    if (left > 5 || audio.paused) stageMessage("pre", "", "Villancico de las Campanas", audio.paused ? "Listos" : "Campanas…", audio.paused ? "Pulsa Espacio para empezar" : next);
+    else stageMessage("n" + left, "big", "Entran en", String(left), next);
+  } else if (finished) {
+    stageMessage("fin", "big", "", "¡Feliz Navidad!", "");
+  } else if (breath) {
+    const nx = lines.find(l => l.s > t);
+    stageMessage("breath", "breath", "Todos", "Respiren", nx ? lineText(nx) : "");
+  } else {
+    const line = lines[fLine];
+    if (stageKey !== "L" + fLine) {
+      stageKey = "L" + fLine;
+      const vs = singers(line);
+      const color = vs.length === 1 ? `var(--v${vs[0]})` : "#ffffff";
+      stWho.style.setProperty("--c", color);
+      stText.style.setProperty("--c", color);
+      setText(stWho, whoLabel(line));
+      setClass(stText, "stage-text");
+      stText.replaceChildren();
+      stageToks = sylParts(line).map(([s, sp]) => {
+        const el = document.createElement("span");
+        el.textContent = s;
+        stText.append(el, sp);
+        return el;
+      });
+      const nx = lines[fLine + 1];
+      setText(stNext, !nx ? "" : (nx.roles === line.roles ? "" : `${whoLabel(nx)}: `) + lineText(nx));
+      fitStageText();
+    }
+    stageToks.forEach((el, j) => setClass(el, j < fTok ? "sung" : j === fTok ? "now" : ""));
+  }
+
+  // Tarjetas
+  const li = !started ? -1 : fLine === -1 ? lines.findIndex(l => l.s > t) - 1 : fLine;
+  cardDom.forEach((c, v) => {
+    const line = li >= 0 ? lines[li] : null;
+    const role = finished || !line ? "S" : line.roles[v];
+    const j = finished ? -1 : nextChange(v, li);
+    const left = j < 0 ? 99 : Math.ceil((lines[j].s - t) / BAR);
+    const soon = role === "S" && left <= 3 && (started || !audio.paused);
+    const note = line ? noteName(noteAt[v][line.bar]) : "";
+    let state, foot = "";
+    if (finished) state = "";
+    else if (breath) state = "respira";
+    else if (role === "L") state = singers(line).length === 1 && v === 3 ? "SOLO" : "LETRA";
+    else if (role !== "S") state = null;
+    else state = soon ? String(left) : "silencio";
+
+    if (j >= 0) {
+      const nextRole = lines[j].roles[v];
+      if (role === "S") {
+        const n = noteName(noteAt[v][lines[j].bar]);
+        foot = soon ? `${ROLE_WORD[nextRole]}${n ? " · " + n : ""}` : `en ${left} compases`;
+      } else if (left <= 3) foot = `${ROLE_WORD[nextRole]} en ${left}`;
+    }
+    if (!foot && (role === "N" || role === "H")) foot = note;
+    setClass(c.el, `card ${role}${soon ? " soon" : ""}${myVoice >= 0 && myVoice !== v ? " dim" : ""}`);
+    if (state === null) {
+      const parts = ownParts(v, line);
+      showParts(c.state, parts, partIndex(parts, (t - line.s) / BAR), role === "A" ? "" : " ", "off", "");
+    } else { c.state.dataset.key = ""; setText(c.state, state); }
+    setText(c.foot, foot);
+  });
+  // Segunda línea: la voz que canta otro texto a la vez
+  const ev = fLine >= 0 && started && !finished ? lines[fLine].roles.indexOf("A") : -1;
+  stExtra.classList.toggle("show", ev >= 0);
+  if (ev >= 0) {
+    const parts = ownParts(ev, lines[fLine]);
+    stExtra.style.setProperty("--c", `var(--v${ev})`);
+    setText(stExtraName, voiceNames[ev]);
+    showParts(stExtraText, parts, partIndex(parts, (t - lines[fLine].s) / BAR), "", "", "now");
+  }
+  const mine = li >= 0 && myVoice >= 0 && !finished;
+  stageEl.classList.toggle("my-rest", mine && lines[li].roles[myVoice] !== "L");
+}
+
+function applyVoices() {
+  cardDom.forEach((c, v) => { c.name.textContent = voiceNames[v]; });
+  document.querySelectorAll(".voice-select").forEach(sel => {
+    sel.replaceChildren(...[-1, 0, 1, 2, 3].map(v => new Option(v < 0 ? "Los cuatro" : voiceNames[v], v)));
+    sel.value = String(myVoice);
+  });
+  stageKey = "";
+  renderRoles();
+}
+
+function updateStageUI() {
+  audio.muted = silent;
+  $("stPlay").textContent = audio.paused ? (audio.currentTime > 0.2 && !audio.ended ? "▶ Seguir" : "▶ Empezar") : "❚❚ Pausa";
+  stageEl.classList.toggle("playing", !audio.paused);
+  document.querySelectorAll(".silent-btn").forEach(b => {
+    b.textContent = silent ? "Sin pista" : "Con pista";
+    b.classList.toggle("active", silent);
+  });
+  stageKey = "";
+  keepAwake();
+}
+
+// La pantalla no se apaga mientras avanza la canción
+let wakeLock = null;
+async function keepAwake() {
+  try {
+    if (!audio.paused && !wakeLock && navigator.wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } else if (audio.paused && wakeLock) await wakeLock.release();
+  } catch { /* no disponible */ }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) keepAwake(); });
+
+const introStart = () => Math.max(0, lines[0].s + offset - 5 * BAR + 0.02);
+function skipIntroIfSilent() {
+  if (silent && (audio.ended || audio.currentTime < introStart())) audio.currentTime = introStart();
+}
+function nudge(bars) { audio.currentTime = Math.max(0, audio.currentTime + bars * BAR); }
+function restart() {
+  audio.pause();
+  audio.currentTime = 0;
+  updateStageUI();
+}
+
+function playTone(freq, delay, dur) {
+  const t0 = audioCtx.currentTime + 0.03 + delay;
+  const osc = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
+  osc.type = "sawtooth";                 // con armónicos: el bajo se oye en parlantes de laptop
+  osc.frequency.value = freq;
+  filter.type = "lowpass";
+  filter.frequency.value = 1400;
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(0.22, t0 + 0.04);
+  gain.gain.setValueAtTime(0.22, t0 + dur - 0.15);
+  gain.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(filter).connect(gain).connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+// Nota de la próxima entrada de una voz (o la primera, si ya no hay otra)
+function entryNote(v) {
+  const t = audio.currentTime - offset;
+  const entries = lines.filter((l, i) => noteAt[v][l.bar] && (i === 0 || lines[i - 1].roles[v] !== l.roles[v]));
+  return noteAt[v][(entries.find(l => l.s >= t - 0.1) || entries[0]).bar];
+}
+function giveNote() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const list = myVoice >= 0 ? [entryNote(myVoice)] : [noteAt[0][1], noteAt[1][5], noteAt[2][9], noteAt[3][13]];
+  list.forEach((n, i) => playTone(noteFreq(n), i * 0.9, myVoice >= 0 ? 1.5 : 0.85));
+  showToast(myVoice >= 0 ? `${voiceNames[myVoice]}: ${noteName(list[0])}` : list.map((n, v) => `${voiceNames[v]}: ${noteName(n)}`).join(" · "));
+}
+
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else {
+    if (!stageOpen) setStage(true, true);
+    document.documentElement.requestFullscreen?.().catch(() => showToast("Usa F11 para pantalla completa"));
+  }
+}
+document.addEventListener("fullscreenchange", () => {
+  $("stFull").textContent = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa";
+});
+function setStage(on, remember) {
+  stageOpen = on;
+  stageEl.classList.toggle("open", on);
+  app.inert = on;
+  countdownEl.style.visibility = on ? "hidden" : "";
+  stageKey = "";
+  if (!on && document.fullscreenElement) document.exitFullscreen();
+  if (!on && activeLineIdx >= 0) lineDom[activeLineIdx].el.scrollIntoView({ block: "center" });
+  if (remember) store.set("villancico_vista", on ? "escenario" : "lista");
+}
+
+function openVoices() {
+  $("nameFields").replaceChildren(...[0, 1, 2, 3].flatMap(v => {
+    const lab = document.createElement("label");
+    lab.htmlFor = "name" + v;
+    lab.style.setProperty("--c", `var(--v${v})`);
+    lab.textContent = ["Voz 1 · casi toda la letra", "Voz 2 · entra en 0:15", "Voz 3 · entra en 0:19", "Voz 4 · bajo, entra en 0:24"][v];
+    const inp = document.createElement("input");
+    inp.id = "name" + v;
+    inp.maxLength = 18;
+    inp.value = voiceNames[v];
+    return [lab, inp];
+  }));
+  $("sylMode").value = sylMode;
+  voicesDlg.returnValue = "";
+  voicesDlg.showModal();
+}
+// Enter en un campo guarda (el primer botón del formulario es Cancelar)
+voicesDlg.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); $("voicesSave").click(); }
+});
+voicesDlg.addEventListener("close", () => {
+  if (voicesDlg.returnValue !== "ok") return;
+  voiceNames = [0, 1, 2, 3].map(v => $("name" + v).value.trim() || `Voz ${v + 1}`);
+  sylMode = $("sylMode").value;
+  store.set(NAMES_KEY, JSON.stringify(voiceNames));
+  store.set("villancico_silabas", sylMode);
+  applyVoices();
+});
+
+document.querySelectorAll(".voice-select").forEach(sel => sel.addEventListener("change", () => {
+  myVoice = Number(sel.value);
+  applyVoices();
+  sel.blur();
+}));
+document.querySelectorAll(".silent-btn").forEach(b => b.addEventListener("click", () => {
+  silent = !silent;
+  store.set("villancico_sin_pista", silent ? "1" : "0");
+  updateStageUI();
+}));
+document.querySelectorAll(".note-btn").forEach(b => b.addEventListener("click", giveNote));
+$("voicesBtn").addEventListener("click", openVoices);
+$("stVoices").addEventListener("click", openVoices);
+$("stageBtn").addEventListener("click", () => setStage(true, true));
+$("stExit").addEventListener("click", () => setStage(false, true));
+$("stFull").addEventListener("click", toggleFull);
+$("stPlay").addEventListener("click", () => playBtn.click());
+$("stRestart").addEventListener("click", restart);
+$("stBack").addEventListener("click", () => nudge(-1));
+$("stFwd").addEventListener("click", () => nudge(1));
+window.addEventListener("resize", () => { stageKey = ""; });
 
 updateOffsetDisplay();
 renderLyrics();
+applyVoices();
+updateStageUI();
+if (window.innerWidth >= 900 && store.get("villancico_vista") !== "lista") setStage(true);
 requestAnimationFrame(tick);
 
 if ("serviceWorker" in navigator) {

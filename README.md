@@ -13,3 +13,25 @@ Material de ensayo para la presentación navideña de Crediminka basada en *Vill
 * 📱 [manifest.json](./manifest.json) — Manifiesto PWA para instalar la app en la pantalla de inicio del celular.
 * ⚙️ [sw.js](./sw.js) — Service Worker para cachear la app y el audio y funcionar sin internet.
 * 🎨 [icon.svg](./icon.svg) — Ícono vectorial de la aplicación instalada.
+
+---
+
+## 👥 Versión cuarteto
+
+Abre `index.html` en la laptop: en pantallas anchas inicia en **modo escenario**, con la letra gigante arriba y una tarjeta por cantante abajo.
+
+* **Voces:** botón para poner los nombres de los cuatro. Se guardan en ese navegador.
+* **Con pista / Sin pista:** sin pista, la letra avanza en silencio para cantar a capela y empieza en la cuenta 5-4-3-2-1.
+* **Ensayar:** elige una voz para resaltar solo su parte.
+* **Dar nota:** hace sonar la nota de la próxima entrada (o las cuatro iniciales, en orden, si no hay una voz elegida).
+
+| Tecla | Acción |
+|---|---|
+| Espacio | Empezar o pausar |
+| ← / → | Retroceder o avanzar un compás |
+| R | Reiniciar |
+| N | Dar nota |
+| F | Pantalla completa |
+| E | Cambiar entre escenario y lista |
+
+El reparto está en `PARTS`, dentro de `index.html`: `L` letra, `N` nota larga, `H` boca cerrada, `S` silencio, `A` aleluya. Los textos propios de una voz (el "aleluya" de la voz 3 y el din don a dos ritmos) están en `OWN`. Las entradas salen del espectrograma y del video de referencia; la sílaba "din/don" de las notas largas se dedujo por los labios.
